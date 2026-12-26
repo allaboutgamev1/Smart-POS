@@ -390,7 +390,7 @@ body .modal>div>.bg-slate-900:first-child,body .modal>div>div.bg-slate-900{backg
 <!-- ========== TAB: HISTORY ========== -->
 <section id="tab-history" class="tab-content hidden space-y-5">
   <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <div><h2 class="text-xl font-bold text-slate-900">ประวัติการขาย</h2><p class="text-sm text-slate-500">ดูบิลย้อนหลัง พิมพ์ซ้ำ หรือยกเลิกบิลเพื่อคืนสต๊อก</p></div>
+    <div><h2 class="text-xl font-bold text-slate-900">ประวัติการขาย</h2><p class="text-sm text-slate-500">ดูบิลย้อนหลัง พิมพ์ซ้ำ หรือยกเลิกบิลเพื่อคืนสต๊อก</p><button onclick="openClosing()" class="mt-2 px-4 py-2.5 bg-emerald-600 text-white font-semibold rounded-xl text-sm">ปิดยอดประจำวัน</button></div>
     <div class="flex flex-wrap items-center gap-2">
       <input type="text" id="history-search-filter" oninput="renderSalesHistory()" placeholder="ค้นหาเลขที่บิล / สินค้า..." class="w-full sm:w-48 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
       <select id="history-status-filter" onchange="renderSalesHistory()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="ALL">ทุกสถานะ</option><option value="COMPLETED">สำเร็จ</option><option value="VOIDED">ยกเลิกแล้ว</option></select>
@@ -481,6 +481,9 @@ body .modal>div>.bg-slate-900:first-child,body .modal>div>div.bg-slate-900{backg
       <button onclick="exportInventoryCSV()" class="p-4 border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-xl flex items-center gap-3 text-left"><i class="fa-solid fa-file-excel text-xl text-emerald-600"></i><div><div class="font-bold text-sm">ส่งออกสต๊อก (.CSV)</div><div class="text-xs text-slate-500">เปิดใน Excel ได้</div></div></button>
       <button onclick="exportSalesCSV()" class="p-4 border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-xl flex items-center gap-3 text-left"><i class="fa-solid fa-file-invoice text-xl text-emerald-600"></i><div><div class="font-bold text-sm">ส่งออกประวัติขาย (.CSV)</div><div class="text-xs text-slate-500">สำหรับทำบัญชี</div></div></button>
       <label class="p-4 border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 rounded-xl flex items-center gap-3 text-left cursor-pointer"><i class="fa-solid fa-upload text-xl text-indigo-600"></i><div><div class="font-bold text-sm">กู้คืนจากไฟล์ (.JSON)</div><div class="text-xs text-slate-500">เลือกไฟล์สำรองที่เคยบันทึก</div></div><input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden"></label>
+      <button onclick="openPinSetup()" class="p-4 border border-slate-200 rounded-xl flex items-center gap-3 text-left"><div><div class="font-bold text-sm">ล็อกด้วย PIN</div><div class="text-xs text-slate-500">ตั้ง เปลี่ยน หรือปิด PIN</div></div></button>
+      <button onclick="downloadProductTemplate()" class="p-4 border border-slate-200 hover:bg-emerald-50/50 rounded-xl flex items-center gap-3 text-left"><i class="fa-solid fa-table text-xl text-emerald-600"></i><div><div class="font-bold text-sm">ดาวน์โหลดแม่แบบสินค้า (.CSV)</div><div class="text-xs text-slate-500">ใช้กรอกใน Excel หรือ Google Sheets</div></div></button>
+      <label class="p-4 border border-slate-200 hover:bg-indigo-50/50 rounded-xl flex items-center gap-3 text-left cursor-pointer"><i class="fa-solid fa-file-import text-xl text-indigo-600"></i><div><div class="font-bold text-sm">นำเข้าสินค้า (.CSV)</div><div class="text-xs text-slate-500">ตรวจรายการก่อนบันทึก</div></div><input id="import-csv-input" type="file" accept=".csv,text/csv" onchange="importProductsCSV(event)" class="hidden"></label>
       <button onclick="openConfirmResetModal()" class="p-4 border border-red-200 hover:bg-red-50 rounded-xl flex items-center gap-3 text-left sm:col-span-2"><i class="fa-solid fa-rotate-left text-xl text-red-600"></i><div><div class="font-bold text-red-700 text-sm">รีเซ็ตข้อมูล / โหลดข้อมูลตัวอย่าง</div><div class="text-xs text-red-500">ล้างข้อมูลเพื่อเริ่มร้านใหม่</div></div></button>
     </div>
     <div class="text-xs text-slate-500 pt-2 border-t border-slate-100"><b>ปุ่มลัด:</b> <span class="kbd">/</span> ค้นหา · <span class="kbd">F2</span> ชำระเงิน · <span class="kbd">F4</span> พักบิล · <span class="kbd">Enter</span> ยืนยันขาย · <span class="kbd">Esc</span> ปิดหน้าต่าง</div>
@@ -628,6 +631,28 @@ body .modal>div>.bg-slate-900:first-child,body .modal>div>div.bg-slate-900{backg
   </div>
 </div>
 
+<div id="modal-closing" class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 no-print">
+  <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl p-5 space-y-3 text-sm overflow-y-auto" style="max-height:90%">
+    <div class="flex justify-between items-center"><h3 class="font-bold text-lg">ปิดยอดประจำวัน</h3><button onclick="closeModal('modal-closing')" class="px-2 text-slate-500" aria-label="ปิด">✕</button></div>
+    <label class="block">วันที่<input id="close-day" type="date" onchange="loadClosing()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></label>
+    <label class="block">เงินทอนตั้งต้น<input id="close-float" type="number" min="0" step="0.01" inputmode="decimal" oninput="renderClosing()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></label>
+    <div class="space-y-1"><div class="font-semibold">รายจ่ายจากลิ้นชัก</div>
+      <div class="flex gap-2"><input id="exp-note" placeholder="จ่ายค่าอะไร" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"><input id="exp-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="บาท" style="width:6rem" class="px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl"><button onclick="addExpense()" class="px-3 bg-slate-100 rounded-xl font-semibold">เพิ่ม</button></div>
+      <div id="exp-list"></div></div>
+    <label class="block">เงินสดที่นับได้<input id="close-counted" type="number" min="0" step="0.01" inputmode="decimal" oninput="renderClosing()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></label>
+    <div id="close-summary" class="bg-slate-50 rounded-xl p-3 space-y-1"></div>
+    <button onclick="saveClosing()" class="w-full py-2.5 bg-emerald-600 text-white rounded-xl font-semibold">บันทึกปิดยอด</button>
+    <div><div class="font-semibold">ย้อนหลัง</div><div id="close-history" class="text-xs"></div></div>
+  </div>
+</div>
+<div id="modal-pin" class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-xs w-full shadow-2xl p-5 space-y-3 text-sm">
+    <h3 id="pin-title" class="font-bold text-lg"></h3>
+    <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();submitPin()}" class="w-full px-3 py-3 text-center text-2xl bg-slate-50 border border-slate-200 rounded-xl">
+    <div id="pin-help" class="text-xs text-slate-500"></div>
+    <div class="flex gap-2 justify-end"><button onclick="closeModal('modal-pin')" class="px-4 py-2 bg-slate-100 rounded-xl">ยกเลิก</button><button onclick="submitPin()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold">ตกลง</button></div>
+  </div>
+</div>
 <div id="modal-confirm" class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
   <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl p-6 space-y-4">
     <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
@@ -722,7 +747,9 @@ function cleanItem(it) {
 function normalize(d) {
   d = d && typeof d === 'object' ? d : {};
   d.settings = d.settings && typeof d.settings === 'object' ? d.settings : {};
-  ['products','sales','heldBills','stockLogs'].forEach(k => { d[k] = objs(d[k]); });
+  ['products','sales','heldBills','stockLogs','expenses','closings'].forEach(k => { d[k] = objs(d[k]); });
+  d.expenses.forEach(x => { x.id = cleanId(x.id); x.day = cleanDate(x.day); x.note = String(x.note || ''); x.amount = num(x.amount); });
+  d.closings.forEach(x => { x.day = cleanDate(x.day); nums(x, ['float','counted','diff']); });
   d.products.forEach(p => {
     p.id = cleanId(p.id); p.name = String(p.name || ''); p.image = cleanImg(p.image); p.expiryDate = cleanDate(p.expiryDate);
     ['barcode','packBarcode','boxBarcode'].forEach(k => p[k] = String(p[k] || ''));
@@ -752,7 +779,7 @@ function loadData() {
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY); lastRaw = raw;
-    if (raw === null) { appData = sampleData(); saveData(); return; }
+    if (raw === null) { appData = normalize(sampleData()); saveData(); return; }
     appData = parseStored(raw);
   } catch (e) {
     console.error(e); storageLocked = true; appData = normalize({});
@@ -1131,6 +1158,7 @@ function nextReceiptNo() {
 }
 function looksLikeBarcode(v) {
   v = String(v).trim();
+  if (/^\d{8,}$/.test(v)) return true; // ยาวระดับบาร์โค้ด ไม่ใช่ยอดเงินจริง
   return v.length >= 6 && appData.products.some(p => [p.barcode, p.packBarcode, p.boxBarcode].some(b => { const d = String(b || '').replace(/\D/g, ''); return d.length >= 6 && v.endsWith(d); }));
 }
 function rejectScan() {
@@ -1459,9 +1487,174 @@ function saveShopSettings() {
 function download(name, content, type) { const b = new Blob([content], { type }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 500); }
 function exportDataJSON() { if (storageLocked) { downloadRawData(); return; } download('POS_Backup_' + dateKey(new Date()) + '.json', JSON.stringify(appData, null, 2), 'application/json'); try { localStorage.setItem('smart_pos_last_backup', new Date().toISOString()); } catch (e) {} updateBackupText(); showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว'); }
 const csv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+// ---------- นำเข้าสินค้าจาก CSV ----------
+const CSV_COLS = { barcode: 'บาร์โค้ด', name: 'ชื่อสินค้า', category: 'หมวดหมู่', cost: 'ราคาทุน', price: 'ราคาขาย', stock: 'คงเหลือ', minStock: 'แจ้งเตือนเมื่อเหลือ', expiryDate: 'วันหมดอายุ', packBarcode: 'บาร์โค้ดแพ็ค', packQty: 'จำนวนต่อแพ็ค', packPrice: 'ราคาแพ็ค', boxBarcode: 'บาร์โค้ดลัง', boxQty: 'จำนวนต่อลัง', boxPrice: 'ราคาลัง' };
+const CSV_INTS = ['stock','minStock','packQty','boxQty'], CSV_NUMS = ['cost','price','packPrice','boxPrice'], CSV_CODES = ['barcode','packBarcode','boxBarcode'];
+let pendingImport = null;
+
+function downloadProductTemplate() {
+  download('แม่แบบสินค้า.csv', '\uFEFF' + Object.values(CSV_COLS).join(',') + '\n', 'text/csv;charset=utf-8');
+}
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const head = text.split(/\r?\n/)[0], sep = [',', ';', '\t'].sort((a, b) => head.split(b).length - head.split(a).length)[0];
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+    else if (c === '"' && !cell) quoted = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function parseCsvDate(v) {
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), y, mo, d;
+  if (m) [, y, mo, d] = m.map(Number);
+  else if ((m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [, d, mo, y] = m.map(Number);
+  else return null;
+  if (y > 2400) y -= 543;
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  if (t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;
+  return t.toISOString().slice(0, 10);
+}
+// ตรวจทุกแถวและสร้างแผนนำเข้า ยังไม่แก้ข้อมูลจริง
+function planImport(rows, update) {
+  const header = (rows[0] || []).map(h => h.trim()), col = {};
+  for (const k in CSV_COLS) col[k] = header.indexOf(CSV_COLS[k]);
+  if (col.name < 0) return { fatal: 'ไม่พบคอลัมน์ "ชื่อสินค้า" กรุณาใช้ไฟล์แม่แบบ' };
+  const plan = { add: [], update: [], skip: 0, errors: [] }, seen = new Set(), targets = new Set();
+  rows.slice(1).forEach((r, i) => {
+    const v = {}; for (const k in col) v[k] = col[k] < 0 ? '' : String(r[col[k]] || '').trim();
+    if (!Object.values(v).some(Boolean)) return;
+    const fail = m => plan.errors.push('แถว ' + (i + 2) + ': ' + m);
+    if (CSV_CODES.some(k => /^\d+(\.\d+)?e\+?\d+$/i.test(v[k]))) return fail('บาร์โค้ดถูกแปลงเป็นตัวเลขแบบย่อ ให้ตั้งคอลัมน์เป็นข้อความแล้วกรอกใหม่');
+    const data = {};
+    for (const k in v) {
+      if (!v[k]) continue;
+      if (CSV_INTS.includes(k) || CSV_NUMS.includes(k)) {
+        const n = Number(v[k].replace(/[,฿\s]/g, ''));
+        if (!Number.isFinite(n) || n < 0 || (CSV_INTS.includes(k) && !Number.isInteger(n))) return fail(CSV_COLS[k] + ' ไม่ถูกต้อง "' + v[k] + '"');
+        data[k] = n;
+      } else if (k === 'expiryDate') {
+        const d = parseCsvDate(v[k]); if (!d) return fail('วันหมดอายุไม่ถูกต้อง "' + v[k] + '"'); data[k] = d;
+      } else data[k] = v[k];
+    }
+    const old = data.barcode ? appData.products.find(p => p.barcode === data.barcode) : appData.products.find(p => p.name === data.name);
+    const key = old ? old.id : data.barcode || 'name:' + data.name;
+    if (targets.has(key)) return fail('สินค้าซ้ำกับแถวก่อนหน้า');
+    const merged = { ...(old || {}), ...data };
+    if (!merged.name) return fail('ไม่มีชื่อสินค้า');
+    if (!old && data.price === undefined) return fail('สินค้าใหม่ต้องมีราคาขาย');
+    if (old && !update) { targets.add(key); plan.skip++; return; }
+    for (const [code, qty, price] of [['packBarcode','packQty','packPrice'], ['boxBarcode','boxQty','boxPrice']])
+      if (merged[code] && !(merged[qty] >= 1 && merged[price] > 0)) return fail('มี' + CSV_COLS[code] + 'แล้ว ต้องใส่' + CSV_COLS[qty] + 'และ' + CSV_COLS[price]);
+    const codes = CSV_CODES.map(k => merged[k]).filter(Boolean);
+    if (new Set(codes).size !== codes.length) return fail('บาร์โค้ด ชิ้น/แพ็ค/ลัง ซ้ำกันเอง');
+    const clash = codes.find(c => seen.has(c) || appData.products.some(p => p !== old && CSV_CODES.some(k => p[k] === c)));
+    if (clash) return fail('บาร์โค้ด "' + clash + '" ซ้ำกับสินค้าอื่น');
+    codes.forEach(c => seen.add(c)); targets.add(key);
+    if (old) plan.update.push({ id: old.id, data }); else plan.add.push(data);
+  });
+  return plan;
+}
+function importProductsCSV(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(reader.result); }
+    catch (err) { text = new TextDecoder('windows-874').decode(reader.result); } // CSV จาก Excel ภาษาไทย
+    pendingImport = parseCSV(text); previewImport(false);
+  };
+  reader.readAsArrayBuffer(f); e.target.value = '';
+}
+function previewImport(update) {
+  const plan = planImport(pendingImport, update);
+  const close = '<button onclick="closeModal(\'modal-confirm\')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm">ยกเลิก</button>';
+  if (plan.fatal) { askConfirm('นำเข้าไม่ได้', escapeImport(plan.fatal), close); return; }
+  const count = plan.add.length + plan.update.length;
+  const names = plan.add.concat(plan.update.map(u => ({ ...appData.products.find(p => p.id === u.id), ...u.data })));
+  askConfirm('ตรวจก่อนนำเข้า',
+    '<div class="text-left space-y-2">' +
+    '<div>เพิ่มใหม่ <b>' + plan.add.length + '</b> · อัปเดต <b>' + plan.update.length + '</b> · ข้ามของเดิม <b>' + plan.skip + '</b> · ผิดพลาด <b>' + plan.errors.length + '</b></div>' +
+    '<label class="flex gap-2 items-center"><input type="checkbox" ' + (update ? 'checked' : '') + ' onchange="previewImport(this.checked)"> อัปเดตสินค้าที่มีอยู่แล้ว (ช่องว่างจะคงค่าเดิม จำนวนคงเหลือจะถูกแทนที่)</label>' +
+    '<div class="max-h-40 overflow-auto text-xs">' + names.slice(0, 50).map(p => '<div>' + escapeImport(p.name) + ' · ฿' + escapeImport(p.price) + ' · คงเหลือ ' + escapeImport(p.stock || 0) + '</div>').join('') + (names.length > 50 ? '<div>และอีก ' + (names.length - 50) + ' รายการ</div>' : '') + '</div>' +
+    (plan.errors.length ? '<div class="max-h-32 overflow-auto text-xs text-red-600">' + plan.errors.map(m => '<div>' + escapeImport(m) + '</div>').join('') + '<div>แถวที่ผิดจะไม่ถูกนำเข้า</div></div>' : '') + '</div>',
+    close + (count ? '<button onclick="applyImport(' + update + ')" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold">นำเข้า ' + count + ' รายการ</button>' : ''));
+}
+function escapeImport(v) { return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function applyImport(update) {
+  if (!pendingImport) return;
+  const plan = planImport(pendingImport, update), now = new Date().toISOString();
+  const log = (p, type, qty) => appData.stockLogs.unshift({ id: uid('log'), date: now, productId: p.id, productName: p.name, type, qty, balanceAfter: p.stock, note: 'นำเข้าจาก CSV' });
+  plan.update.forEach(u => {
+    const p = appData.products.find(x => x.id === u.id), before = p.stock;
+    Object.assign(p, u.data);
+    if (p.stock !== before) log(p, 'ADJUST', p.stock - before);
+  });
+  plan.add.forEach(d => {
+    const p = { id: uid('prod'), barcode: '', packBarcode: '', packQty: 0, packPrice: 0, boxBarcode: '', boxQty: 0, boxPrice: 0, category: 'ทั่วไป', icon: '📦', image: '', cost: 0, price: 0, stock: 0, minStock: appData.settings.defaultMin, expiryDate: '', ...d };
+    appData.products.unshift(p); if (p.stock > 0) log(p, 'IN', p.stock);
+  });
+  if (appData.stockLogs.length > 2000) appData.stockLogs.length = 2000;
+  if (!saveData()) { closeModal('modal-confirm'); return; }
+  const changed = new Set(plan.update.map(u => u.id)); cart = cart.filter(c => !changed.has(c.productId));
+  pendingImport = null; closeModal('modal-confirm'); refreshViews();
+  showToast('นำเข้าแล้ว เพิ่ม ' + plan.add.length + ' อัปเดต ' + plan.update.length);
+}
+
+// ---- ปิดยอดประจำวัน ----
+function closingFigures(day) {
+  let cash = 0, transfer = 0, refund = 0;
+  appData.sales.forEach(x => {
+    const sold = dateKey(x.date), voided = x.status === 'VOIDED' && x.voidedAt ? dateKey(x.voidedAt) : '';
+    if (sold === day && x.status === 'VOIDED' && (!voided || voided === day)) return;
+    if (sold === day) { if (x.paymentMethod === 'cash') cash += x.grandTotal; else transfer += x.grandTotal; }
+    else if (voided === day && x.paymentMethod === 'cash') refund += x.grandTotal;
+  });
+  const spent = appData.expenses.filter(x => x.day === day).reduce((a, x) => a + x.amount, 0);
+  return { cash: r2(cash), transfer: r2(transfer), refund: r2(refund), spent: r2(spent) };
+}
+function openClosing() { $('close-day').value = dateKey(new Date()); loadClosing(); openModal('modal-closing'); }
+function loadClosing() {
+  const day = $('close-day').value, old = appData.closings.find(x => x.day === day);
+  $('close-float').value = old ? old.float : ''; $('close-counted').value = old ? old.counted : '';
+  renderClosing();
+}
+const diffText = d => d === 0 ? 'เงินตรง' : (d > 0 ? 'เงินเกิน ' : 'เงินขาด ') + '฿' + Math.abs(d).toFixed(2);
+function renderClosing() {
+  const day = $('close-day').value, f = closingFigures(day), float = num($('close-float').value), counted = $('close-counted').value;
+  const expected = r2(float + f.cash - f.refund - f.spent);
+  const line = (a, b) => '<div class="flex justify-between gap-2"><span>' + a + '</span><b>' + b + '</b></div>';
+  $('close-summary').innerHTML = line('ขายเงินสด', '฿' + f.cash.toFixed(2)) + (f.refund ? line('คืนเงินบิลวันก่อน', '-฿' + f.refund.toFixed(2)) : '') + line('รายจ่าย', '-฿' + f.spent.toFixed(2)) + line('เงินสดที่ควรมี', '฿' + expected.toFixed(2)) + line('ผลการนับ', counted === '' ? 'ยังไม่ได้กรอก' : diffText(r2(num(counted) - expected))) + line('ยอดเงินโอน (ไม่อยู่ในลิ้นชัก)', '฿' + f.transfer.toFixed(2));
+  $('exp-list').innerHTML = appData.expenses.filter(x => x.day === day).map(x => '<div class="flex justify-between gap-2 py-1"><span>' + escapeImport(x.note) + '</span><span>฿' + x.amount.toFixed(2) + ' <button onclick="removeExpense(\'' + x.id + '\')" class="text-red-600 px-1">ลบ</button></span></div>').join('');
+  $('close-history').innerHTML = appData.closings.slice().sort((a, b) => b.day.localeCompare(a.day)).slice(0, 14).map(x => '<div class="flex justify-between py-1"><span>' + x.day + '</span><span>นับได้ ฿' + x.counted.toFixed(2) + ' · ' + diffText(x.diff) + '</span></div>').join('') || 'ยังไม่มี';
+}
+function addExpense() {
+  const day = $('close-day').value, note = $('exp-note').value.trim(), amount = r2($('exp-amount').value);
+  if (!day || !note || !(amount > 0)) { showToast('กรอกรายการและจำนวนเงิน', 'error'); return; }
+  appData.expenses.push({ id: uid('exp'), day, note, amount });
+  if (saveData()) { $('exp-note').value = ''; $('exp-amount').value = ''; }
+  renderClosing();
+}
+function removeExpense(id) { appData.expenses = appData.expenses.filter(x => x.id !== id); saveData(); renderClosing(); }
+function saveClosing() {
+  const day = $('close-day').value;
+  if (!day || $('close-float').value === '' || $('close-counted').value === '') { showToast('กรอกเงินทอนตั้งต้นและเงินที่นับได้', 'error'); return; }
+  const f = closingFigures(day), float = r2($('close-float').value), counted = r2($('close-counted').value);
+  const diff = r2(counted - (float + f.cash - f.refund - f.spent));
+  appData.closings = appData.closings.filter(x => x.day !== day).concat({ day, float, counted, diff });
+  if (saveData()) showToast('บันทึกปิดยอดแล้ว ' + diffText(diff));
+  renderClosing();
+}
+
 function exportInventoryCSV() {
-  const rows = appData.products.map(p => [csv(p.barcode), csv(p.name), csv(p.category), p.cost, p.price, (p.price - p.cost).toFixed(2), p.stock, p.minStock, csv(p.expiryDate || '')].join(','));
-  download('Stock_' + dateKey(new Date()) + '.csv', '\uFEFF' + ['บาร์โค้ด,ชื่อสินค้า,หมวดหมู่,ราคาทุน,ราคาขาย,กำไรต่อชิ้น,คงเหลือ,แจ้งเตือนเมื่อเหลือ,วันหมดอายุ', ...rows].join('\n'), 'text/csv;charset=utf-8'); showToast('ส่งออก CSV สต๊อกแล้ว');
+  const keys = Object.keys(CSV_COLS);
+  const rows = appData.products.map(p => keys.map(k => CSV_NUMS.includes(k) || CSV_INTS.includes(k) ? p[k] : csv(p[k] || '')).join(','));
+  download('Stock_' + dateKey(new Date()) + '.csv', '\uFEFF' + [Object.values(CSV_COLS).join(','), ...rows].join('\n'), 'text/csv;charset=utf-8'); showToast('ส่งออก CSV สต๊อกแล้ว');
 }
 function exportSalesCSV() {
   const rows = appData.sales.map(s => [csv(s.receiptNo), csv(fmtDT(s.date)), csv(s.paymentMethod === 'cash' ? 'เงินสด' : 'โอน'), s.subtotal.toFixed(2), s.discount.toFixed(2), s.grandTotal.toFixed(2), s.profit.toFixed(2), csv(s.status === 'VOIDED' ? 'ยกเลิก' : 'สำเร็จ'), csv(s.items.map(i => i.name + ' x' + i.qty).join('; ')), csv(s.voidReason || '')].join(','));
@@ -1481,7 +1674,7 @@ function importDataJSON(e) {
 function openConfirmResetModal() {
   askConfirm('จัดการข้อมูลระบบ', 'เลือกรูปแบบการรีเซ็ต (แนะนำให้สำรองข้อมูลก่อน)', '<button onclick="closeModal(\'modal-confirm\')" class="px-3.5 py-2 bg-slate-100 rounded-xl text-sm">ยกเลิก</button><button onclick="resetToSampleData()" class="px-3.5 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold">โหลดข้อมูลตัวอย่าง</button><button onclick="clearAllDataForRealUse()" class="px-3.5 py-2 bg-red-600 text-white rounded-xl text-sm font-semibold">ล้างข้อมูลทั้งหมด</button>');
 }
-function resetToSampleData() { appData = sampleData(); cart = []; if (!saveData(true)) return; renderCart(); closeModal('modal-confirm'); switchTab('pos'); showToast('โหลดข้อมูลตัวอย่างแล้ว'); }
+function resetToSampleData() { appData = normalize(sampleData()); cart = []; if (!saveData(true)) return; renderCart(); closeModal('modal-confirm'); switchTab('pos'); showToast('โหลดข้อมูลตัวอย่างแล้ว'); }
 function clearAllDataForRealUse() { appData = normalize({ settings: appData.settings }); cart = []; if (!saveData(true)) return; renderCart(); closeModal('modal-confirm'); switchTab('inventory'); showToast('ล้างข้อมูลแล้ว พร้อมเพิ่มสินค้าจริง', 'info'); }
 
 // ================= 10. INIT / SHORTCUTS =================
@@ -1517,7 +1710,10 @@ window.onload = () => {
   applyTheme(document.documentElement.dataset.theme || 'light'); switchTab('pos'); updateClock(); setInterval(updateClock, 1000); updateInstallBannerVisibility();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   const lb = localStorage.getItem('smart_pos_last_backup');
-  if (appData.sales.length && (!lb || Date.now() - new Date(lb) > 7 * 864e5)) setTimeout(() => showToast('แนะนำให้สำรองข้อมูล (ไปที่ ตั้งค่า > สำรองข้อมูล)', 'warning'), 1500);
+  if (appData.sales.length && (!lb || Date.now() - new Date(lb) > 7 * 864e5)) setTimeout(() => {
+    if (document.querySelector('.modal.flex') || storageLocked) return;
+    askConfirm('ถึงเวลาสำรองข้อมูล', 'ยังไม่ได้สำรองข้อมูลเกิน 7 วัน ดาวน์โหลดไฟล์แล้วเก็บสำเนาไว้นอกเครื่อง เช่น Google Drive', '<button onclick="closeModal(\'modal-confirm\')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm">ไว้ทีหลัง</button><button onclick="closeModal(\'modal-confirm\'); exportDataJSON()" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold">สำรองตอนนี้</button>');
+  }, 1500);
 };
 
 // ================= 11. PWA =================
@@ -1569,6 +1765,91 @@ async function toggleCameraScanner(mode = 'pos') {
     st.textContent = msg; showToast(msg, 'warning');
   }
 }
+</script>
+<div id="offline-badge" class="no-print" role="status" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:env(safe-area-inset-top,0px);z-index:100;background:#b45309;color:#fff;font-size:12px;padding:2px 12px;border-radius:0 0 10px 10px;white-space:nowrap">ออฟไลน์ ยังขายต่อได้</div>
+<script>
+// ================= OFFLINE =================
+(function () {
+  const badge = document.getElementById('offline-badge');
+  const show = () => badge.style.display = navigator.onLine ? 'none' : 'block';
+  addEventListener('online', show); addEventListener('offline', show); show();
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('sw.js');
+      const reg = await navigator.serviceWorker.ready;
+      if (!navigator.onLine) return;
+      const urls = [location.href.split('#')[0], ...[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(x => x.src || x.href)];
+      const ch = new MessageChannel();
+      ch.port1.onmessage = e => {
+        const ok = !e.data.failed.length;
+        document.documentElement.dataset.offline = ok ? 'ready' : 'partial';
+        if (ok && !localStorage.getItem('smart_pos_offline_ready')) { localStorage.setItem('smart_pos_offline_ready', '1'); showToast('พร้อมใช้งานออฟไลน์แล้ว'); }
+        if (!ok) { console.warn(e.data.failed); showToast('ยังเก็บไฟล์สำหรับออฟไลน์ไม่ครบ เปิดแอปตอนมีเน็ตอีกครั้ง', 'warning'); }
+      };
+      reg.active.postMessage({ urls }, [ch.port2]);
+    } catch (e) { console.warn(e); }
+  });
+})();
+</script>
+<script>
+// ================= PIN (กันคนหยิบเครื่องมากด ไม่ใช่การเข้ารหัสข้อมูล) =================
+(function () {
+  const KEY = 'smart_pos_pin', LOCKED_TABS = ['inventory', 'dashboard', 'settings'];
+  const hash = v => { let h = 2166136261; for (const c of 'smartpos:' + v) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return String(h); };
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+  let unlocked = false, step = null;
+  function ask(title, help, next) {
+    step = next; $('pin-title').textContent = title; $('pin-help').textContent = help; $('pin-input').value = '';
+    openModal('modal-pin'); setTimeout(() => $('pin-input').focus(), 50);
+  }
+  window.submitPin = () => { const v = $('pin-input').value.trim(), fn = step; if (fn) fn(v); };
+  function guard(action) {
+    const d = saved(); if (!d || unlocked) return action();
+    ask('ใส่ PIN', 'ลืม PIN: กรอกรหัสกู้คืน 8 หลัก', v => {
+      if (hash(v) === d.rec) { localStorage.removeItem(KEY); showToast('ปิด PIN แล้ว กรุณาตั้งใหม่', 'warning'); }
+      else if (hash(v) !== d.pin) { $('pin-input').value = ''; showToast('PIN ไม่ถูกต้อง', 'error'); return; }
+      unlocked = true; closeModal('modal-pin'); action();
+    });
+  }
+  const baseSwitch = window.switchTab, baseVoid = window.confirmVoidSale;
+  window.switchTab = (tab, ...a) => {
+    if (LOCKED_TABS.includes(tab)) return guard(() => baseSwitch(tab, ...a));
+    unlocked = false; return baseSwitch(tab, ...a);
+  };
+  window.confirmVoidSale = (...a) => guard(() => baseVoid(...a));
+  function setNew() {
+    ask('ตั้ง PIN ใหม่', 'ตัวเลข 4-6 หลัก', first => {
+      if (!/^\d{4,6}$/.test(first)) { showToast('ใช้ตัวเลข 4-6 หลัก', 'error'); return; }
+      ask('ยืนยัน PIN', 'กรอกอีกครั้ง', again => {
+        if (again !== first) { showToast('PIN ไม่ตรงกัน', 'error'); setNew(); return; }
+        const rec = String(10000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+        try { localStorage.setItem(KEY, JSON.stringify({ pin: hash(first), rec: hash(rec) })); }
+        catch (e) { showToast('บันทึก PIN ไม่สำเร็จ', 'error'); return; }
+        unlocked = true; closeModal('modal-pin');
+        askConfirm('จดรหัสกู้คืนไว้', 'รหัสกู้คืนใช้เมื่อลืม PIN และแสดงครั้งเดียว: ' + rec, '<button onclick="closeModal(\'modal-confirm\')" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold">จดแล้ว</button>');
+      });
+    });
+  }
+  window.openPinSetup = () => {
+    if (!saved()) return setNew();
+    ask('ใส่ PIN เดิม', 'ใส่เพื่อเปลี่ยนหรือปิด PIN', v => {
+      if (hash(v) !== saved().pin) { showToast('PIN ไม่ถูกต้อง', 'error'); return; }
+      closeModal('modal-pin');
+      askConfirm('จัดการ PIN', 'ต้องการทำอะไร', '<button id="pin-off" class="px-4 py-2 bg-red-600 text-white rounded-xl text-sm">ปิด PIN</button><button id="pin-change" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm">เปลี่ยน PIN</button>');
+      $('pin-off').onclick = () => { localStorage.removeItem(KEY); closeModal('modal-confirm'); showToast('ปิด PIN แล้ว'); };
+      $('pin-change').onclick = () => { closeModal('modal-confirm'); setNew(); };
+    });
+  };
+  // พับแอปเกิน 1 นาที ให้ล็อกใหม่ (เผื่อเวลาเลือกรูปหรือไฟล์)
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!saved() || !hiddenAt || Date.now() - hiddenAt < 60000) return;
+    unlocked = false;
+    if (LOCKED_TABS.some(t => !$('tab-' + t).classList.contains('hidden'))) { document.querySelectorAll('.modal.flex').forEach(x => closeModal(x.id)); window.switchTab('pos'); }
+  });
+})();
 </script>
 </body>
 </html>
